@@ -1,0 +1,11 @@
+编号,图片,类型,嵌入内容,预期结果,实际结果,状态,测试人
+T1,images/originals/gray8/gray_4x2.bmp,8bpp,?,成功且正好用满1字节,,待测试,
+T2,images/originals/gray8/gray_4x4.bmp,8bpp,?S,成功且正好用满2字节,,待测试,
+T3,images/originals/gray8/gray_4x4.bmp,8bpp,AbCd,拒绝并提示容量不足,,待测试,
+T4,images/originals/gray8/gray_test2.bmp,8bpp,30个汉字,成功且提取一致,,待测试,
+T5,images/originals/color24/color_test2.bmp,24bpp,100个英文字符,成功且提取一致,,待测试,
+T6,images/originals/color24/color_lena.bmp,24bpp,接近容量上限,成功且提取一致,,待测试,
+T7,任意,任意,超过上限1字节,拒绝并提示,,待测试,
+T8,任意,任意,空文本,拒绝并提示,,待测试,
+T9,非BMP文件,无,无,提示格式不支持且不崩溃,,待测试,
+T10,保存后的载密图,任意,重新打开提取,与原文完全一致,,待测试,

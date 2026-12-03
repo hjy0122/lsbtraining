@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+images/output/*
+!images/output/.gitkeep
+images/_raw/
+report/figures/*.tmp
