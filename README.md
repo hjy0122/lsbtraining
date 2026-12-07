@@ -1,6 +1,6 @@
 # LSB 信息隐藏实验项目
 
-课程实验《LSB 信息隐藏（2026）》的三人小组工程。前置准备与组长第一周任务已完成，核心算法已可跑通闭环，组员可以直接开始各自任务。
+课程实验《LSB 信息隐藏（2026）》的三人小组工程。第一周任务已完成并合入主分支，核心算法可跑通闭环，第二周所需接口已就绪，组员可以直接开始各自任务。
 
 ## 当前状态
 
@@ -10,10 +10,12 @@
 | 素材整理 | 已完成 | 34 张 BMP，含 4×2、4×4、灰度、真彩 |
 | 接口冻结 | 已完成 | `src/bmp_io.py`、`src/stego.py` |
 | 界面骨架 | 已完成 | 布局与讲义第 21 页一致，读取/显示可用 |
-| BMP 读写 | 参考实现完成 | 成员 B 负责审查与边界测试 |
+| BMP 读写审查 | 已完成（B-1/B-2/B-3） | 补调色板、截断文件、字段一致性校验，15 项测试通过 |
+| 素材清单核对 | 已完成（B-2） | 34 张图逐列比对，0 不一致 |
 | 容量计算 | 已完成（A-2） | 已覆盖 8/24 位、k=1/2 与异常参数 |
 | 长度头 | 已完成（A-2） | 文件头 bfReserved，保存后可持久化 |
 | 嵌入/提取 | 已完成（A-3） | 4×2/4×4/中文/真彩往返测试通过 |
+| 定长模式 | 已完成（M2 前置） | `embed_bytes`/`extract_bytes`，供 JPEG 实验使用 |
 | 四个附加实验 | 待开始 | 见任务分配单 |
 
 ## 快速开始
@@ -23,8 +25,10 @@
 ```powershell
 python tools/check_env.py        # 环境自检
 python tests/smoke_test.py       # 素材与读写冒烟测试
-python tests/test_stego_core.py  # 容量/长度头/嵌入提取自测
-python tests/gui_smoke.py        # 界面渲染测试
+python tests/test_bmp_io.py      # BMP 读写边界测试（成员 B）
+python tools/check_manifest.py   # 素材清单核对（成员 B）
+python tests/test_stego_core.py  # 容量/长度头/嵌入提取/定长模式自测
+python tests/gui_smoke.py        # 界面渲染与闭环测试
 python run.py                    # 启动程序
 ```
 
@@ -96,6 +100,8 @@ read_length_from_header(img) -> int
 iter_usable_indices(img) -> Iterator[int]
 embed_text(img, text, k=1) -> None
 extract_text(img, k=1) -> str
+embed_bytes(img, payload: bytes, k=1) -> None      # 定长模式，不写长度头
+extract_bytes(img, length, k=1) -> bytes           # 定长模式，不读长度头
 
 # src/keyed_stego.py
 embed_keyed(img, text, key, max_gap=64) -> None

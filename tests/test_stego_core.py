@@ -161,6 +161,72 @@ def test_roundtrip() -> None:
     )
 
 
+def test_fixed_mode() -> None:
+    print("\n== 定长模式（JPEG 实验用）==")
+    cases = [
+        (GRAY_4X2, b"?", 1),
+        (GRAY_4X4, b"?S", 2),
+        (COLOR_256, b"JPEG-FIXED-16B!!", 16),
+    ]
+    for rel, payload, length in cases:
+        img = load(rel)
+        stego.embed_bytes(img, payload)
+        check(f"{rel} 定长往返", stego.extract_bytes(img, length) == payload)
+        check(
+            f"{rel} 定长不写长度头",
+            stego.read_length_from_header(img) == 0,
+            f"实际 {stego.read_length_from_header(img)}",
+        )
+
+    # 模拟“画图”另存：bfReserved 被清零后仍可凭约定长度提取
+    img = load(COLOR_256)
+    payload = b"JPEG-FIXED-16B!!"
+    stego.embed_bytes(img, payload)
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "fixed.bmp"
+        save_bmp(img, out)
+        saved = read_bmp(out)
+        saved.file_header[6:10] = b"\x00\x00\x00\x00"  # 长度头丢失
+        resaved = Path(tmp) / "paint_roundtrip.bmp"
+        save_bmp(saved, resaved)
+        reloaded = read_bmp(resaved)
+        check(
+            "长度头丢失后定长提取",
+            stego.extract_bytes(reloaded, len(payload)) == payload,
+        )
+
+    expect_error(
+        "4×4 定长嵌入 AbCd",
+        ValueError,
+        lambda: stego.embed_bytes(load(GRAY_4X4), b"AbCd"),
+    )
+    expect_error(
+        "定长嵌入空载荷",
+        ValueError,
+        lambda: stego.embed_bytes(load(GRAY_4X2), b""),
+    )
+    expect_error(
+        "定长嵌入非 bytes",
+        TypeError,
+        lambda: stego.embed_bytes(load(GRAY_4X2), "?"),
+    )
+    expect_error(
+        "定长提取长度 0",
+        ValueError,
+        lambda: stego.extract_bytes(load(GRAY_4X2), 0),
+    )
+    expect_error(
+        "定长提取超容量",
+        ValueError,
+        lambda: stego.extract_bytes(load(GRAY_4X4), 3),
+    )
+    expect_error(
+        "定长提取长度非整数",
+        TypeError,
+        lambda: stego.extract_bytes(load(GRAY_4X2), 1.0),
+    )
+
+
 def test_negative() -> None:
     print("\n== 负向用例 ==")
     expect_error(
@@ -188,6 +254,7 @@ def main() -> int:
     test_capacity()
     test_length_header()
     test_roundtrip()
+    test_fixed_mode()
     test_negative()
 
     print("\n" + "-" * 60)

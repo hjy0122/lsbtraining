@@ -77,24 +77,21 @@ def iter_usable_indices(img: BMPImage) -> Iterator[int]:
             yield base + offset
 
 
-def embed_text(img: BMPImage, text: str, k: int = 1) -> None:
-    """把 UTF-8 文本嵌入 img.pixels，并写入长度头。
+def embed_bytes(img: BMPImage, payload: bytes, k: int = 1) -> None:
+    """定长模式：把字节串写入可用通道的 LSB，不写长度头。
 
-    参数：
-        img  ：待修改的 BMPImage（调用方负责传入副本）
-        text ：要嵌入的文本，按 UTF-8 计算字节数
-        k    ：每个通道使用的最低位数，默认 1
+    用于 JPEG 往返实验：图像经“画图”另存后会清零 bfReserved，
+    收发双方改为约定固定字节数，提取时直接按 length 读取。
 
     异常：
-        ValueError：文本为空、超出容量、图片尺寸异常
+        ValueError：载荷为空、超出容量、图片尺寸异常
     """
-    if not isinstance(text, str):
-        raise TypeError("text 必须是字符串")
-
-    payload = text.encode("utf-8")
+    if not isinstance(payload, (bytes, bytearray)):
+        raise TypeError("payload 必须是 bytes")
     if not payload:
         raise ValueError("嵌入内容不能为空")
 
+    _validate_k(k)
     capacity = max_capacity_bytes(img, k)
     if len(payload) > capacity:
         raise ValueError(
@@ -118,20 +115,20 @@ def embed_text(img: BMPImage, text: str, k: int = 1) -> None:
     if bit_index < total_bits:
         raise ValueError("像素容量不足，嵌入未完成")
 
-    write_length_to_header(img, len(payload))
 
-
-def extract_text(img: BMPImage, k: int = 1) -> str:
-    """从 img.pixels 读取长度头并还原 UTF-8 文本。
+def extract_bytes(img: BMPImage, length: int, k: int = 1) -> bytes:
+    """定长模式：按约定长度读取字节串，不依赖长度头。
 
     异常：
-        ValueError：长度为 0、长度超过容量、数据不足或不是有效 UTF-8
+        ValueError：长度非正、超过容量、像素数据不足
     """
-    length = read_length_from_header(img)
-    capacity = max_capacity_bytes(img, k)
+    if isinstance(length, bool) or not isinstance(length, int):
+        raise TypeError("length 必须是整数")
+    if length <= 0:
+        raise ValueError("提取长度必须为正整数")
 
-    if length == 0:
-        raise ValueError("长度字段为 0：该图片可能未嵌入信息，或长度头已损坏")
+    _validate_k(k)
+    capacity = max_capacity_bytes(img, k)
     if length > capacity:
         raise ValueError(
             f"长度字段异常：{length} 字节，超过当前图片容量 {capacity} 字节"
@@ -156,6 +153,40 @@ def extract_text(img: BMPImage, k: int = 1) -> str:
 
     if len(payload) != length:
         raise ValueError("像素数据不足，提取未完成")
+
+    return bytes(payload)
+
+
+def embed_text(img: BMPImage, text: str, k: int = 1) -> None:
+    """把 UTF-8 文本嵌入 img.pixels，并写入长度头（方案 A）。
+
+    参数：
+        img  ：待修改的 BMPImage（调用方负责传入副本）
+        text ：要嵌入的文本，按 UTF-8 计算字节数
+        k    ：每个通道使用的最低位数，默认 1
+
+    异常：
+        ValueError：文本为空、超出容量、图片尺寸异常
+    """
+    if not isinstance(text, str):
+        raise TypeError("text 必须是字符串")
+
+    payload = text.encode("utf-8")
+    embed_bytes(img, payload, k)
+    write_length_to_header(img, len(payload))
+
+
+def extract_text(img: BMPImage, k: int = 1) -> str:
+    """从 img.pixels 读取长度头并还原 UTF-8 文本。
+
+    异常：
+        ValueError：长度为 0、长度超过容量、数据不足或不是有效 UTF-8
+    """
+    length = read_length_from_header(img)
+    if length == 0:
+        raise ValueError("长度字段为 0：该图片可能未嵌入信息，或长度头已损坏")
+
+    payload = extract_bytes(img, length, k)
 
     try:
         return payload.decode("utf-8")
