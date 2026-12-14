@@ -30,6 +30,7 @@ GRAY_4X4 = "images/originals/gray8/gray_4x4.bmp"
 GRAY_8X8 = "images/originals/gray8/gray_8x8.bmp"
 GRAY_16X16 = "images/originals/gray8/gray_16x16.bmp"
 GRAY_256 = "images/originals/gray8/gray_test2.bmp"
+GRAY_512 = "images/originals/gray8/gray_lake.bmp"
 COLOR_256 = "images/originals/color24/color_test2.bmp"
 COLOR_LENA = "images/originals/color24/color_lena.bmp"
 
@@ -64,6 +65,7 @@ def test_capacity() -> None:
         (GRAY_4X4, 1, 2),
         (GRAY_16X16, 1, 32),
         (GRAY_256, 1, 8192),
+        (GRAY_512, 1, 32768),
         (COLOR_256, 1, 24576),
         (COLOR_LENA, 1, 98304),
     ]
@@ -117,8 +119,10 @@ def test_roundtrip() -> None:
         (GRAY_4X4, "?S"),
         (GRAY_16X16, "LSB-Info"),
         (GRAY_256, "信息安全 LSB 隐写实验：第一周闭环验证。"),
+        (GRAY_512, "512×512 灰度图中英文混排：LSB roundtrip T-3。"),
         (COLOR_256, "A" * 100),
         (COLOR_LENA, "Lena-" + "x" * 200),
+        (COLOR_LENA, "Lena 真彩中文：信息安全 LSB 隐藏实验。"),
     ]
 
     for rel, text in cases:

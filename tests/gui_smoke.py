@@ -59,6 +59,14 @@ def main() -> int:
     app = App()
     app.withdraw()
     try:
+        # 0. 未读图直接操作：必须有明确提示而不是崩溃
+        app.embed()
+        check("未读图点嵌入有提示", "请先读取图片" in app.status_var.get(), app.status_var.get())
+        app.extract()
+        check("未读图点提取有提示", "请先读取图片" in app.status_var.get(), app.status_var.get())
+        app.save_image()
+        check("未生成载密图点保存有提示", "请先嵌入" in app.status_var.get(), app.status_var.get())
+
         # 1. 渲染：4×2 灰度、256 灰度、256/512 真彩
         for rel in [
             "images/originals/gray8/gray_4x2.bmp",
@@ -72,7 +80,12 @@ def main() -> int:
             size_ok = photo.width() == img.width and photo.height() == img.abs_height
             check(f"渲染 {rel}", size_ok, f"{img.width}×{img.abs_height}")
 
-        # 2. 读取 512 真彩图后的信息栏与容量
+        # 2. 非 BMP 文件：提示读取失败且不崩溃
+        choose_file(app, "docs/课程资料/课程实验_LSB隐藏_2026.pdf")
+        app.update()
+        check("读取非 BMP 有提示", "读取失败" in app.status_var.get(), app.status_var.get())
+
+        # 3. 读取 512 真彩图后的信息栏与容量
         choose_file(app, "images/originals/color24/color_lena.bmp")
         app.update()
         info = app.info_var.get()
@@ -95,6 +108,15 @@ def main() -> int:
 
         # 4. 保存→重新打开→提取
         with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "no_such_dir" / "gui_stego.bmp"
+            original = gui.filedialog.asksaveasfilename
+            gui.filedialog.asksaveasfilename = lambda **kwargs: str(bad)
+            try:
+                app.save_image()
+            finally:
+                gui.filedialog.asksaveasfilename = original
+            check("保存到不存在目录有提示", "保存失败" in app.status_var.get(), app.status_var.get())
+
             out = Path(tmp) / "gui_stego.bmp"
             original = gui.filedialog.asksaveasfilename
             gui.filedialog.asksaveasfilename = lambda **kwargs: str(out)
