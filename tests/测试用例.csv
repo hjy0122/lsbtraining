@@ -1,11 +1,11 @@
 编号,图片,类型,嵌入内容,预期结果,实际结果,状态,测试人
 T1,images/originals/gray8/gray_4x2.bmp,8bpp,?,成功且正好用满1字节,提取得到 ?，容量 1 字节，正好用满,通过,组长A
 T2,images/originals/gray8/gray_4x4.bmp,8bpp,?S,成功且正好用满2字节,提取得到 ?S，容量 2 字节，正好用满,通过,组长A
-T3,images/originals/gray8/gray_4x4.bmp,8bpp,AbCd,拒绝并提示容量不足,抛出 ValueError：需要 4 字节，最多 2 字节，已拦截,通过,组长A
-T4,images/originals/gray8/gray_test2.bmp,8bpp,30个汉字,成功且提取一致,,提取一致,无乱码,容量足够,通过,成员C
-T5,images/originals/color24/color_test2.bmp,24bpp,100个英文字符,成功且提取一致,,提取一致,通过,成员C
-T6,images/originals/color24/color_lena.bmp,24bpp,接近容量上限,成功且提取一致,,待测试
-T7,任意,任意,超过上限1字节,拒绝并提示,,待测试,
-T8,任意,任意,空文本,拒绝并提示,,待测试,
-T9,非BMP文件,无,无,提示格式不支持且不崩溃,,待测试,
-T10,保存后的载密图,任意,重新打开提取,与原文完全一致,4×2 的 ? 与 256 真彩中文均重开提取一致,通过,组长A
+T3,images/originals/gray8/gray_4x4.bmp,8bpp,AbCd,拒绝并提示容量不足,抛出 ValueError：需要 4 字节，最多 2 字节，已拦截；界面按钮禁用并红色提示,通过,组长A/成员C
+T4,images/originals/gray8/gray_test2.bmp,8bpp,30个汉字,成功且提取一致,提取一致、无乱码，保存重开后仍一致,通过,成员C
+T5,images/originals/color24/color_test2.bmp,24bpp,100个英文字符,成功且提取一致,提取一致，保存重开后仍一致,通过,成员C
+T6,images/originals/color24/color_lena.bmp,24bpp,接近容量上限,成功且提取一致,嵌入 98304 字节满容量，提取一致，保存重开一致,通过,组长A（M2验收）
+T7,images/originals/gray8/gray_4x4.bmp,8bpp,超过上限1字节,拒绝并提示,4×4 嵌 3 字节被拒绝；256 灰度超上限 1 字节同样被拒绝,通过,组长A（M2验收）
+T8,任意,任意,空文本,拒绝并提示,提示“嵌入内容不能为空”，界面禁用嵌入按钮,通过,组长A（M2验收）
+T9,docs/课程资料/课程实验_LSB隐藏_2026.pdf,无,无,提示格式不支持且不崩溃,提示“不是 BMP 文件（缺少 BM 标识）”，程序不崩溃,通过,组长A（M2验收）
+T10,保存后的载密图,任意,重新打开提取,与原文完全一致,4×2 的 ?、256 真彩中文、512 真彩满容量均重开提取一致,通过,组长A
