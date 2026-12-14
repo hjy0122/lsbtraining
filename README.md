@@ -1,6 +1,6 @@
 # LSB 信息隐藏实验项目
 
-课程实验《LSB 信息隐藏（2026）》的三人小组工程。第一、二周任务已完成并合入主分支，基础功能闭环通过 M2 验收，第三周进行四个附加实验、报告与彩排。
+课程实验《LSB 信息隐藏（2026）》的三人小组工程。第一、二周任务已完成并合入主分支，基础功能闭环通过 M2 验收；第三周进行附加实验（E4 密钥方案已完成）、报告与彩排。
 
 ## 当前状态
 
@@ -18,7 +18,8 @@
 | 定长模式 | 已完成（M2 前置） | `embed_bytes`/`extract_bytes`，供 JPEG 实验使用 |
 | 保存合法性 | 已完成（B-4） | `docs/B4_save_validation.md`，画图打开正常 |
 | M2 验收 | 已完成（12.14） | `docs/M2_acceptance.md`，7 条检查全部通过 |
-| 四个附加实验 | 待开始（第三周） | 12.17–12.23 完成，见任务分配单第 8 节 |
+| 密钥随机间隔（A-5） | 已完成（12.14） | `src/keyed_stego.py` + 单测 + 三组 max_gap 数据 |
+| 四个附加实验 | 进行中（E4 算法与数据已就绪） | E1~E3 待开始，见任务分配单第 8 节 |
 
 ## 快速开始
 
@@ -31,6 +32,8 @@ python tests/test_bmp_io.py      # BMP 读写边界测试（成员 B）
 python tools/check_manifest.py   # 素材清单核对（成员 B）
 python tests/test_stego_core.py  # 容量/长度头/嵌入提取/定长模式自测
 python tests/gui_smoke.py        # 界面渲染与闭环测试
+python tests/test_keyed_stego.py # 密钥随机间隔自测（A-5）
+python experiments/keyed/e4_keyed.py  # E4 三组 max_gap 实验，输出 CSV
 python tests/verify_save_b4.py   # 保存合法性验证（成员 B）
 python run.py                    # 启动程序
 ```
@@ -109,6 +112,8 @@ extract_bytes(img, length, k=1) -> bytes           # 定长模式，不读长度
 # src/keyed_stego.py
 embed_keyed(img, text, key, max_gap=64) -> None
 extract_keyed(img, key, max_gap=64) -> str
+keyed_capacity_bytes(img, key, max_gap=64) -> int
+iter_keyed_indices(img, key, max_gap=64) -> Iterator[int]
 ```
 
 规则：
@@ -123,7 +128,7 @@ extract_keyed(img, key, max_gap=64) -> str
 |---|---|---|
 | `src/bmp_io.py` | 成员 B | 已给参考实现，B 负责审查、补校验、测试 |
 | `src/stego.py` | 组长 A | 容量已实现；嵌入/提取待 A 完成 |
-| `src/keyed_stego.py` | 组长 A | 第 3 周实现 |
+| `src/keyed_stego.py` | 组长 A | 已实现（A-5），密钥随机间隔嵌入/提取 |
 | `src/gui.py` | 成员 C | 骨架已给，C 接管并完善 |
 | `tools/` | 组长 A | 前置工具，按需维护 |
 | `tests/` | 全员 | 谁修 bug 谁补用例 |

@@ -75,11 +75,13 @@ def main() -> int:
     stego.embed_text(tiny, "?")
     check("4×2 嵌入/提取冒烟", stego.extract_text(tiny) == "?", "应还原 ?")
 
-    try:
-        keyed_stego.embed_keyed(read_bmp(PROJECT_ROOT / CASES[0][0]), "?", "key")
-        check("embed_keyed 占位", False, "不应成功")
-    except NotImplementedError:
-        check("embed_keyed 占位", True, "按预期提示待实现")
+    keyed_img = read_bmp(PROJECT_ROOT / "images/originals/gray8/gray_test2.bmp")
+    keyed_stego.embed_keyed(keyed_img, "LSB-keyed", "key", 16)
+    check(
+        "密钥随机间隔冒烟",
+        keyed_stego.extract_keyed(keyed_img, "key", 16) == "LSB-keyed",
+        "256 灰度、max_gap=16",
+    )
 
     print("-" * 60)
     if failures:

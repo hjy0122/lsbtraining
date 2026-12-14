@@ -58,6 +58,7 @@ cd LSB-Lab
 python tools/check_env.py
 python tests/smoke_test.py
 python tests/test_stego_core.py
+python tests/test_keyed_stego.py
 python tests/gui_smoke.py
 python run.py
 ```
