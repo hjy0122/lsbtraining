@@ -49,11 +49,11 @@
 
 | 截图内容 | 文件名 | 拍到了没 |
 |---|---|---|
-| 阶段1 嵌入后 BMP | `E2_1_stego_bmp.png` | ☐（待补拍） |
-| 另存 JPEG 对话框 | `E2_2_save_as_jpeg.png` | ☐（待补拍） |
-| 重开 JPEG 看压缩痕迹 | `E2_3_jpeg_opened.png` | ☐（待补拍） |
-| 另存 24 位 BMP 选项 | `E2_4_save_as_bmp24.png` | ☐（待补拍） |
-| stage4 输出窗口 | `E2_5_extract_result.png` | ☐（待补拍） |
+| 阶段1 嵌入后 BMP | `E2_1_stego_bmp.png` | ☑ 已拍 |
+| 另存 JPEG 对话框 | `E2_2_save_as_jpeg.png` | ☑ 已拍 |
+| 重开 JPEG 看压缩痕迹 | `E2_3_jpeg_opened.png` | ☑ 已拍（192.1KB → 24.1KB） |
+| 另存 24 位 BMP 选项 | `E2_4_save_as_bmp24.png` | ☑ 已拍 |
+| stage4 输出窗口 | `E2_5_extract_result.png` | ☑ 已拍 |
 
 ## 结果对照
 

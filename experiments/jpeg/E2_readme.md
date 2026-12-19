@@ -47,11 +47,11 @@ python experiments/jpeg/e2_jpeg.py check    # 看四个文件是否齐全
 
 命名统一放到 `report/figures/`，前缀 `E2_`：
 
-- [ ] `E2_1_stego_bmp.png` —— 阶段1：嵌入后 BMP 在画图中打开
-- [ ] `E2_2_save_as_jpeg.png` —— 阶段2：另存为 JPEG 的对话框/质量选项
-- [ ] `E2_3_jpeg_opened.png` —— 阶段2：重新打开 JPEG 可见压缩痕迹
-- [ ] `E2_4_save_as_bmp24.png` —— 阶段3：另存为 24 位 BMP 的选项
-- [ ] `E2_5_extract_result.png` —— 阶段4：程序输出的 BER 与提取字节
+- [x] `E2_1_stego_bmp.png` —— 阶段1：嵌入后 BMP 在画图中打开
+- [x] `E2_2_save_as_jpeg.png` —— 阶段2：另存为 JPEG 的对话框/保存类型选 JPEG
+- [x] `E2_3_jpeg_opened.png` —— 阶段2：重新打开 JPEG，文件由 192.1KB 降到 24.1KB，可见压缩痕迹
+- [x] `E2_4_save_as_bmp24.png` —— 阶段3：另存为 24 位 BMP 的选项
+- [x] `E2_5_extract_result.png` —— 阶段4：程序输出的 BER=100.00% 与提取字节
 
 ## 原因分析（写报告第 9 节用）
 

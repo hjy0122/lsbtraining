@@ -103,8 +103,17 @@ LSB 替换的做法：把待隐藏信息的每个 bit，依次写入像素通道
 
 定长载荷 `b'LSB-JPEG-2026-G3'` 经 JPEG 往返后提取为 `b'\xd8\xe0\x1c\x93\x81\xff\x8e1\xf8U%jq\xc6\xdc\x90'`，16 个位置全部不符。
 
-四阶段截图（统一放 `report/figures/`，前缀 `E2_`）：
-[图-待拍] `E2_1_stego_bmp.png` / `E2_2_save_as_jpeg.png` / `E2_3_jpeg_opened.png` / `E2_4_save_as_bmp24.png` / `E2_5_extract_result.png`
+四阶段截图（均在 Windows 画图实测截取，存于 `report/figures/`）：
+
+![阶段1：嵌入后载密 BMP](figures/E2_1_stego_bmp.png)
+
+![阶段2：画图另存为 JPEG，保存类型选 JPEG](figures/E2_2_save_as_jpeg.png)
+
+![阶段2：重开 JPEG，画面已可见压缩痕迹，文件由 192.1KB 降到 24.1KB](figures/E2_3_jpeg_opened.png)
+
+![阶段3：JPEG 另存为 24 位 BMP](figures/E2_4_save_as_bmp24.png)
+
+![阶段4：stage4 提取输出，BER=100.00%](figures/E2_5_extract_result.png)
 
 ### 9.3 原因分析：LSB 为何扛不住有损压缩
 
