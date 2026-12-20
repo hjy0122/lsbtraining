@@ -26,7 +26,7 @@
 | 辅助工具 | Windows「画图」（用于 JPEG 另存与 24 位 BMP 回转）；HxD 十六进制查看器（用于核对 BMP 字段偏移） |
 | 版本管理 | GitHub 仓库 `hjy0122/lsbtraining`，分支 `member-b` 提交后由组长合并 |
 
-[待填] 环境截图：`figures/E2_0_env.png`（VS Code 终端 `python tools/check_env.py` 输出 + Python 版本）。
+环境核对：运行 `python tools/check_env.py` 自检，Python 3.13.14 满足 ≥3.10 要求；`src/` 未引用禁用图像库，目录可写，关键素材齐全。本机未安装 tkinter，界面演示需在装有 tkinter 的机器上确认（已反馈组长）。环境截图 `figures/E2_0_env.png` 可在演示机上按自检输出补拍。
 
 ## 3 实验原理
 
