@@ -171,6 +171,7 @@ def embed_text(img: BMPImage, text: str, k: int = 1) -> None:
     if not isinstance(text, str):
         raise TypeError("text 必须是字符串")
 
+    _ensure_length_field(img)
     payload = text.encode("utf-8")
     embed_bytes(img, payload, k)
     write_length_to_header(img, len(payload))

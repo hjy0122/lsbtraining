@@ -27,7 +27,7 @@ from typing import Iterator
 
 from .bmp_io import BMPImage
 from .stego import (
-    iter_usable_indices,
+    _ensure_length_field,
     read_length_from_header,
     write_length_to_header,
 )
@@ -74,16 +74,12 @@ def _iter_keyed_byte_indices(
     img: BMPImage, seed: int, max_gap: int
 ) -> Iterator[int]:
     """把随机位置序列映射为像素字节下标（跳过行填充）。"""
-    targets = _iter_positions(seed, max_gap, img.usable_channels)
-    target = next(targets, None)
-    if target is None:
-        return
-    for index, pos in enumerate(iter_usable_indices(img)):
-        if index == target:
-            yield pos
-            target = next(targets, None)
-            if target is None:
-                return
+    per_row = img.width * img.channels_per_pixel
+    if not 0 < per_row <= img.row_size:
+        raise ValueError("图片行尺寸异常")
+    for target in _iter_positions(seed, max_gap, img.usable_channels):
+        row, offset = divmod(target, per_row)
+        yield row * img.row_size + offset
 
 
 def iter_keyed_indices(img: BMPImage, key: str, max_gap: int = DEFAULT_MAX_GAP) -> Iterator[int]:
@@ -115,6 +111,7 @@ def embed_keyed(
     _validate_max_gap(max_gap)
     seed = _seed_from_key(key)
 
+    _ensure_length_field(img)
     payload = text.encode("utf-8")
     if not payload:
         raise ValueError("嵌入内容不能为空")
