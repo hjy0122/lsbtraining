@@ -1,4 +1,5 @@
 max_gap,平均间隔,容量字节,嵌入字节,正确密钥,错误密钥,修改字节数,最大异或,载密图
-16,8.5,2891,63,还原一致,报错（UTF-8 无法解码）,253,1,images/output/E4_keyed_gap16.bmp
-64,32.5,756,63,还原一致,报错（UTF-8 无法解码）,248,1,images/output/E4_keyed_gap64.bmp
-256,128.5,191,63,还原一致,报错（UTF-8 无法解码）,254,1,images/output/E4_keyed_gap256.bmp
+连续,1,24576,63,还原一致,不适用,251,1,images/output/E4_plain.bmp
+16,8.4841,2891,63,还原一致,UTF-8 解码失败,253,1,images/output/E4_keyed_gap16.bmp
+64,32.4841,756,63,还原一致,UTF-8 解码失败,248,1,images/output/E4_keyed_gap64.bmp
+256,128.7381,191,63,还原一致,UTF-8 解码失败,254,1,images/output/E4_keyed_gap256.bmp

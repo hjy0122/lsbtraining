@@ -1,0 +1,206 @@
+Python 3.12.16
+python tests/test_bmp_io.py
+[通过] 8bpp 正常读取与属性
+[通过] 24bpp 正常读取与属性
+[通过] 非 BMP 文件被拒绝
+[通过] 文件不存在被拒绝
+[通过] 截断文件头被拒绝
+[通过] 信息头声明过长被拒绝
+[通过] 不支持位深被拒绝
+[通过] 压缩 BMP 被拒绝
+[通过] 调色板长度异常被拒绝
+[通过] biPlanes 非法被拒绝
+[通过] 像素区截断被拒绝
+[通过] 非 4 倍数宽度构造图读写
+[通过] 8bpp 保存重读一致
+[通过] 24bpp 保存重读一致
+[通过] 保存字段不一致被拒绝
+------------------------------------------------------------
+合计：15 通过 / 0 失败
+python tests/test_keyed_stego.py
+
+== 容量 ==
+[通过] 三组 max_gap 容量均大于 0：{16: 2891, 64: 756, 256: 191}
+[通过] max_gap 越大容量越小：{16: 2891, 64: 756, 256: 191}
+[通过] max_gap=1 退化为连续 LSB 容量：24576 vs 24576
+
+== 正确密钥往返 ==
+[通过] images/originals/gray8/gray_test2.bmp 往返
+[通过] images/originals/gray8/gray_test2.bmp 长度头
+[通过] images/originals/gray8/gray_test2.bmp 只改最低 1 位：最大异或 1
+[通过] images/originals/gray8/gray_test2.bmp 保存后重开提取
+[通过] images/originals/color24/color_test2.bmp 往返
+[通过] images/originals/color24/color_test2.bmp 长度头
+[通过] images/originals/color24/color_test2.bmp 只改最低 1 位：最大异或 1
+[通过] images/originals/color24/color_test2.bmp 保存后重开提取
+[通过] 同密钥重复提取一致
+
+== 错误密钥 / 错误参数 ==
+[通过] 错误密钥无法还原：提取到的数据不是有效的 UTF-8 文本（密钥或 max_gap 不正确，或图像已被修改）
+[通过] 错误 max_gap 无法还原：提取到的数据不是有效的 UTF-8 文本（密钥或 max_gap 不正确，或图像已被修改）
+
+== 位置序列 ==
+[通过] 同密钥位置序列一致
+[通过] 不同密钥位置序列不同
+[通过] 位置严格递增
+[通过] 位置不越界
+
+== 负向用例 ==
+[通过] 空密钥
+[通过] 密钥非字符串
+[通过] 密钥为整数
+[通过] 空文本
+[通过] 文本非字符串
+[通过] max_gap=0
+[通过] max_gap=-1
+[通过] max_gap 为浮点
+[通过] max_gap 为布尔
+[通过] 未嵌入直接提取
+[通过] 超容量被拒绝
+[通过] 超容量拒绝时像素未改动
+
+------------------------------------------------------------
+自测全部通过。
+python tests/test_leader.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.040s
+
+OK
+python tests/test_stego_core.py
+
+== 容量公式 ==
+[通过] images/originals/gray8/gray_4x2.bmp k=1：1 字节（期望 1）
+[通过] images/originals/gray8/gray_4x4.bmp k=1：2 字节（期望 2）
+[通过] images/originals/gray8/gray_16x16.bmp k=1：32 字节（期望 32）
+[通过] images/originals/gray8/gray_test2.bmp k=1：8192 字节（期望 8192）
+[通过] images/originals/gray8/gray_lake.bmp k=1：32768 字节（期望 32768）
+[通过] images/originals/color24/color_test2.bmp k=1：24576 字节（期望 24576）
+[通过] images/originals/color24/color_lena.bmp k=1：98304 字节（期望 98304）
+[通过] 4×4 k=2 容量翻倍
+[通过] LENA k=2 容量翻倍
+[通过] 非法 k=0
+[通过] 非法 k=9
+[通过] 非法 k=-1
+[通过] k 为浮点
+[通过] k 为布尔
+
+== 长度头 ==
+[通过] 长度 0 读写：读回 0
+[通过] 长度 1 读写：读回 1
+[通过] 长度 255 读写：读回 255
+[通过] 长度 65536 读写：读回 65536
+[通过] 长度 4294967295 读写：读回 4294967295
+[通过] 长度 -1
+[通过] 长度 2^32
+[通过] 长度为布尔
+[通过] 长度为浮点
+[通过] 长度头保存后持久化
+[通过] 写长度头不影响像素
+
+== 嵌入/提取闭环 ==
+[通过] images/originals/gray8/gray_4x2.bmp 往返
+[通过] images/originals/gray8/gray_4x2.bmp 长度头
+[通过] images/originals/gray8/gray_4x2.bmp 只改 LSB：最大异或值 1
+[通过] images/originals/gray8/gray_4x2.bmp 保存后提取
+[通过] images/originals/gray8/gray_4x4.bmp 往返
+[通过] images/originals/gray8/gray_4x4.bmp 长度头
+[通过] images/originals/gray8/gray_4x4.bmp 只改 LSB：最大异或值 1
+[通过] images/originals/gray8/gray_4x4.bmp 保存后提取
+[通过] images/originals/gray8/gray_16x16.bmp 往返
+[通过] images/originals/gray8/gray_16x16.bmp 长度头
+[通过] images/originals/gray8/gray_16x16.bmp 只改 LSB：最大异或值 1
+[通过] images/originals/gray8/gray_16x16.bmp 保存后提取
+[通过] images/originals/gray8/gray_test2.bmp 往返
+[通过] images/originals/gray8/gray_test2.bmp 长度头
+[通过] images/originals/gray8/gray_test2.bmp 只改 LSB：最大异或值 1
+[通过] images/originals/gray8/gray_test2.bmp 保存后提取
+[通过] images/originals/gray8/gray_lake.bmp 往返
+[通过] images/originals/gray8/gray_lake.bmp 长度头
+[通过] images/originals/gray8/gray_lake.bmp 只改 LSB：最大异或值 1
+[通过] images/originals/gray8/gray_lake.bmp 保存后提取
+[通过] images/originals/color24/color_test2.bmp 往返
+[通过] images/originals/color24/color_test2.bmp 长度头
+[通过] images/originals/color24/color_test2.bmp 只改 LSB：最大异或值 1
+[通过] images/originals/color24/color_test2.bmp 保存后提取
+[通过] images/originals/color24/color_lena.bmp 往返
+[通过] images/originals/color24/color_lena.bmp 长度头
+[通过] images/originals/color24/color_lena.bmp 只改 LSB：最大异或值 1
+[通过] images/originals/color24/color_lena.bmp 保存后提取
+[通过] images/originals/color24/color_lena.bmp 往返
+[通过] images/originals/color24/color_lena.bmp 长度头
+[通过] images/originals/color24/color_lena.bmp 只改 LSB：最大异或值 1
+[通过] images/originals/color24/color_lena.bmp 保存后提取
+
+== k=2 ==
+[通过] 8×8 k=2 往返
+[通过] 8×8 k=2 只改低 2 位
+[通过] 8×8 k=2 超容量
+
+== 定长模式（JPEG 实验用）==
+[通过] images/originals/gray8/gray_4x2.bmp 定长往返
+[通过] images/originals/gray8/gray_4x2.bmp 定长不写长度头：实际 0
+[通过] images/originals/gray8/gray_4x4.bmp 定长往返
+[通过] images/originals/gray8/gray_4x4.bmp 定长不写长度头：实际 0
+[通过] images/originals/color24/color_test2.bmp 定长往返
+[通过] images/originals/color24/color_test2.bmp 定长不写长度头：实际 0
+[通过] 长度头丢失后定长提取
+[通过] 4×4 定长嵌入 AbCd
+[通过] 定长嵌入空载荷
+[通过] 定长嵌入非 bytes
+[通过] 定长提取长度 0
+[通过] 定长提取超容量
+[通过] 定长提取长度非整数
+
+== 负向用例 ==
+[通过] 4×4 嵌入 AbCd
+[通过] 4×2 嵌入 ?S
+[通过] 空文本
+[通过] 未嵌入直接提取
+[通过] 未嵌入小图提取
+[通过] text 非字符串
+[通过] 可用索引数量
+[通过] 索引不越界
+
+------------------------------------------------------------
+自测全部通过。
+python tests/smoke_test.py
+[通过] images/originals/gray8/gray_4x2.bmp 位深：8
+[通过] images/originals/gray8/gray_4x2.bmp 容量：1 字节（期望 1）
+[通过] images/originals/gray8/gray_4x2.bmp 可用通道数：8 / 8
+[通过] images/originals/gray8/gray_4x2.bmp 保存后重读一致
+[通过] images/originals/gray8/gray_4x4.bmp 位深：8
+[通过] images/originals/gray8/gray_4x4.bmp 容量：2 字节（期望 2）
+[通过] images/originals/gray8/gray_4x4.bmp 可用通道数：16 / 16
+[通过] images/originals/gray8/gray_4x4.bmp 保存后重读一致
+[通过] images/originals/gray8/gray_16x16.bmp 位深：8
+[通过] images/originals/gray8/gray_16x16.bmp 容量：32 字节（期望 32）
+[通过] images/originals/gray8/gray_16x16.bmp 可用通道数：256 / 256
+[通过] images/originals/gray8/gray_16x16.bmp 保存后重读一致
+[通过] images/originals/gray8/gray_test2.bmp 位深：8
+[通过] images/originals/gray8/gray_test2.bmp 容量：8192 字节（期望 8192）
+[通过] images/originals/gray8/gray_test2.bmp 可用通道数：65536 / 65536
+[通过] images/originals/gray8/gray_test2.bmp 保存后重读一致
+[通过] images/originals/color24/color_test2.bmp 位深：24
+[通过] images/originals/color24/color_test2.bmp 容量：24576 字节（期望 24576）
+[通过] images/originals/color24/color_test2.bmp 可用通道数：196608 / 196608
+[通过] images/originals/color24/color_test2.bmp 保存后重读一致
+[通过] images/originals/color24/color_lena.bmp 位深：24
+[通过] images/originals/color24/color_lena.bmp 容量：98304 字节（期望 98304）
+[通过] images/originals/color24/color_lena.bmp 可用通道数：786432 / 786432
+[通过] images/originals/color24/color_lena.bmp 保存后重读一致
+[通过] 4×2 嵌入/提取冒烟：应还原 ?
+[通过] 密钥随机间隔冒烟：256 灰度、max_gap=16
+------------------------------------------------------------
+冒烟测试全部通过。
+python experiments/keyed/e4_keyed.py
+源图：images/originals/color24/color_test2.bmp (256×256, 24bpp)
+文本：63 字节；密钥：lsb-2026-group3
+| max_gap | 平均间隔 | 容量 B | 嵌入 B | 正确密钥 | 错误密钥 | 修改字节 | 最大异或 |
+|---|---|---|---|---|---|---|---|
+| 连续 | 1 | 24576 | 63 | 还原一致 | 不适用 | 251 | 1 |
+| 16 | 8.4841 | 2891 | 63 | 还原一致 | UTF-8 解码失败 | 253 | 1 |
+| 64 | 32.4841 | 756 | 63 | 还原一致 | UTF-8 解码失败 | 248 | 1 |
+| 256 | 128.7381 | 191 | 63 | 还原一致 | UTF-8 解码失败 | 254 | 1 |
+结果已写入：experiments/keyed/e4_results.csv
+连续对照及 E4 三组实验通过。

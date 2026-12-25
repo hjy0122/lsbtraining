@@ -25,6 +25,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.bmp_io import read_bmp, save_bmp  # noqa: E402
 from src.keyed_stego import (  # noqa: E402
+    iter_keyed_indices,
     embed_keyed,
     extract_keyed,
     keyed_capacity_bytes,
@@ -39,30 +40,45 @@ TEXT = "信息安全 LSB 密钥随机间隔实验：Info Hiding 2026。"
 GAPS = (16, 64, 256)
 
 
+from src.stego import embed_text, extract_text, max_capacity_bytes
+
+
 def run_case(source_img, max_gap: int) -> dict:
     img = copy.deepcopy(source_img)
     before = bytes(img.pixels)
-    capacity = keyed_capacity_bytes(img, KEY, max_gap)
-
-    embed_keyed(img, TEXT, KEY, max_gap)
-    extracted = extract_keyed(img, KEY, max_gap)
+    if max_gap:
+        capacity = keyed_capacity_bytes(img, KEY, max_gap)
+        embed_keyed(img, TEXT, KEY, max_gap)
+        indices = iter_keyed_indices(img, KEY, max_gap)
+        # 本实验的 256 宽真彩图无行填充，物理下标等于有效通道编号。
+        n = len(TEXT.encode("utf-8")) * 8
+        last = [next(indices) for _ in range(n)][-1]
+        mean = (last + 1) / n
+    else:
+        capacity = max_capacity_bytes(img)
+        embed_text(img, TEXT)
+        mean = 1
+    out = OUTPUT_DIR / (f"E4_keyed_gap{max_gap}.bmp" if max_gap else "E4_plain.bmp")
+    save_bmp(img, out)
+    img = read_bmp(out)
+    extracted = extract_keyed(img, KEY, max_gap) if max_gap else extract_text(img)
     correct_ok = extracted == TEXT
-
-    try:
-        wrong = extract_keyed(img, "wrong-key", max_gap)
-        wrong_result = "乱码：" + wrong[:12].replace("\n", " ")
-    except ValueError:
-        wrong_result = "报错（UTF-8 无法解码）"
+    wrong_result = "不适用"
+    if max_gap:
+        try:
+            wrong = extract_keyed(img, "wrong-key", max_gap)
+            wrong_result = "误还原" if wrong == TEXT else "可解码但内容不同"
+        except ValueError as exc:
+            if not isinstance(exc.__cause__, UnicodeDecodeError):
+                raise
+            wrong_result = "UTF-8 解码失败"
 
     modified = sum(1 for a, b in zip(before, img.pixels) if a != b)
     max_xor = max((a ^ b for a, b in zip(before, img.pixels)), default=0)
 
-    out = OUTPUT_DIR / f"E4_keyed_gap{max_gap}.bmp"
-    save_bmp(img, out)
-
     return {
-        "max_gap": max_gap,
-        "平均间隔": round((max_gap + 1) / 2, 1),
+        "max_gap": max_gap or "连续",
+        "平均间隔": round(mean, 4),
         "容量字节": capacity,
         "嵌入字节": len(TEXT.encode("utf-8")),
         "正确密钥": "还原一致" if correct_ok else "不一致",
@@ -78,10 +94,10 @@ def main() -> int:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     RESULT_CSV.parent.mkdir(parents=True, exist_ok=True)
 
-    rows = [run_case(source, gap) for gap in GAPS]
+    rows = [run_case(source, gap) for gap in (0, *GAPS)]
 
     with RESULT_CSV.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -98,8 +114,8 @@ def main() -> int:
         )
     print(f"结果已写入：{RESULT_CSV.relative_to(PROJECT_ROOT).as_posix()}")
 
-    ok = all(row["正确密钥"] == "还原一致" and row["最大异或"] <= 1 for row in rows)
-    print("E4 三组实验通过。" if ok else "E4 实验存在异常，请检查。")
+    ok = all(row["正确密钥"] == "还原一致" and row["错误密钥"] != "误还原" and row["最大异或"] <= 1 for row in rows)
+    print("连续对照及 E4 三组实验通过。" if ok else "E4 实验存在异常，请检查。")
     return 0 if ok else 1
 
 

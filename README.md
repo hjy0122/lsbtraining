@@ -19,7 +19,9 @@
 | 保存合法性 | 已完成（B-4） | `docs/B4_save_validation.md`，画图打开正常 |
 | M2 验收 | 已完成（12.14） | `docs/M2_acceptance.md`，7 条检查全部通过 |
 | 密钥随机间隔（A-5） | 已完成（12.14） | `src/keyed_stego.py` + 单测 + 三组 max_gap 数据 |
-| 四个附加实验 | 进行中（E4 算法与数据已就绪） | E1~E3 待开始，见任务分配单第 8 节 |
+| 四个附加实验 | 进行中（E4 算法与数据已就绪） | E1~E3 待组员上传，见任务分配单第 8 节 |
+
+组长材料见 [报告初稿](report/leader.md) 和 [演示与验收](docs/leader_demo.md)。运行 `python tests/test_leader.py` 检查边界，运行 `python experiments/keyed/e4_keyed.py` 重建对照组及三组实验图和 CSV。
 
 ## 快速开始
 
