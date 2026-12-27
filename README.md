@@ -19,9 +19,9 @@
 | 保存合法性 | 已完成（B-4） | `docs/B4_save_validation.md`，画图打开正常 |
 | M2 验收 | 已完成（12.14） | `docs/M2_acceptance.md`，7 条检查全部通过 |
 | 密钥随机间隔（A-5） | 已完成（12.14） | `src/keyed_stego.py` + 单测 + 三组 max_gap 数据 |
-| 四个附加实验 | 进行中（E4 算法与数据已就绪） | E1~E3 待组员上传，见任务分配单第 8 节 |
+| 四个附加实验 | 已完成 | E1 噪声 `experiments/noise/`、E2 JPEG `experiments/jpeg/`、E3 剪裁 `experiments/crop/`、E4 密钥 `experiments/keyed/`；结果见报告第 8–11 节 |
 
-组长材料见 [报告初稿](report/leader.md) 和 [演示与验收](docs/leader_demo.md)。运行 `python tests/test_leader.py` 检查边界，运行 `python experiments/keyed/e4_keyed.py` 重建对照组及三组实验图和 CSV。
+完整报告见 [report/leader.md](report/leader.md)，演示与验收材料见 [docs/leader_demo.md](docs/leader_demo.md)。运行 `python tools/run_all.py` 一键重建载密图及 E1、E3 的数据与对比图，运行 `python experiments/keyed/e4_keyed.py` 重建 E4 三组数据。
 
 ## 快速开始
 
@@ -36,6 +36,8 @@ python tests/test_stego_core.py  # 容量/长度头/嵌入提取/定长模式自
 python tests/gui_smoke.py        # 界面渲染与闭环测试
 python tests/test_keyed_stego.py # 密钥随机间隔自测（A-5）
 python experiments/keyed/e4_keyed.py  # E4 三组 max_gap 实验，输出 CSV
+python tools/run_all.py          # 重建载密图 + E1 噪声 / E3 剪裁数据与对比图
+python experiments/jpeg/e2_jpeg.py all-check  # E2 JPEG 四阶段检查（第 2、3 阶段需先在画图中另存）
 python tests/verify_save_b4.py   # 保存合法性验证（成员 B）
 python run.py                    # 启动程序
 ```

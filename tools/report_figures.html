@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>报告插图源文件</title>
+<!--
+  报告插图源文件（纯 HTML/CSS，不依赖任何图像库）。
+  用浏览器打开本文件并在地址栏加查询参数 ?fig=bmp / ?fig=bit / ?fig=flow，
+  整页截图后用纯标准库脚本裁去空白，另存为
+  report/figures/BMP_structure.png、bit_plane.png、fig5_1_flow.png。
+-->
+<style>
+  body { margin: 0; background: #fff; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #111; }
+  .fig { display: none; padding: 24px 28px; width: 960px; box-sizing: border-box; }
+  .fig.show { display: block; }
+  h1 { font-size: 24px; margin: 0 0 18px; font-weight: 600; }
+  h2 { font-size: 17px; margin: 0 0 10px; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 0; }
+  .box { flex: 1; border: 2px solid #333; padding: 10px 12px; line-height: 1.5; }
+  .box b { font-size: 18px; display: block; margin-bottom: 2px; }
+  .box small { font-size: 14px; color: #333; }
+  .arrow { width: 36px; text-align: center; font-size: 22px; }
+  .c1 { background: #c8dcf5; } .c2 { background: #c8f0dc; } .c3 { background: #faebbe; } .c4 { background: #f5d2d2; }
+  table { border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+  td, th { border: 1px solid #999; padding: 3px 10px; text-align: left; }
+  .bits { display: flex; gap: 14px; margin: 8px 0 4px; }
+  .bit { width: 56px; height: 60px; border: 2px solid #333; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .bit.lsb { background: #ffa0a0; } .bit.msb { background: #ffe0e0; }
+  .lbl { text-align: center; font-size: 13px; margin-top: 4px; }
+  .note { background: #ebf5ff; border: 1px solid #333; padding: 10px 14px; font-size: 16px; line-height: 1.6; margin-top: 14px; }
+  .flow { display: flex; flex-direction: column; align-items: center; }
+  .fbox { border: 2px solid #333; background: #eef; padding: 8px 22px; font-size: 15px; text-align: center; min-width: 260px; }
+  .fbox b { display: block; font-size: 16px; }
+  .fdown { font-size: 22px; line-height: 1.1; }
+  .fbranch { display: flex; align-items: center; gap: 14px; }
+  .fside { border: 2px dashed #a33; color: #a33; padding: 6px 14px; font-size: 14px; }
+  .farrow { font-size: 20px; color: #a33; }
+  .mono { font-family: Consolas, monospace; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="fig" id="bmp" role="img" aria-label="fig-bmp">
+  <h1>BMP 文件结构（24 位真彩 / 8 位灰度）</h1>
+  <div class="row">
+    <div class="box c1"><b>文件头</b><small>14 字节<br>bfType = "BM"<br>bfSize 文件大小<br>bfOffBits 像素起点</small></div>
+    <div class="arrow">→</div>
+    <div class="box c2"><b>信息头</b><small>40 字节<br>biWidth / biHeight<br>biBitCount（8 / 24）<br>biCompression = 0</small></div>
+    <div class="arrow">→</div>
+    <div class="box c3"><b>调色板</b><small>8bpp 时 1024 字节<br>256 项 × 4 字节 (B,G,R,0)<br>24bpp 时没有</small></div>
+    <div class="arrow">→</div>
+    <div class="box c4"><b>像素区</b><small>row_size × height 字节<br>自下而上逐行存储<br>每行 4 字节对齐<br>LSB 嵌在这里</small></div>
+  </div>
+  <h2 style="margin-top:18px">关键字段偏移（相对文件起始）</h2>
+  <table>
+    <tr><th>偏移</th><th>字段</th><th>含义</th></tr>
+    <tr><td class="mono">2</td><td class="mono">bfSize</td><td>文件总字节数</td></tr>
+    <tr><td class="mono">10</td><td class="mono">bfOffBits</td><td>像素数据起始偏移（8bpp 为 1078，24bpp 为 54）</td></tr>
+    <tr><td class="mono">18</td><td class="mono">biWidth</td><td>图像宽度（像素）</td></tr>
+    <tr><td class="mono">22</td><td class="mono">biHeight</td><td>图像高度（有符号，正数表示自下而上存储）</td></tr>
+    <tr><td class="mono">28</td><td class="mono">biBitCount</td><td>位深，本实验只接受 8 或 24</td></tr>
+    <tr><td class="mono">30</td><td class="mono">biCompression</td><td>压缩方式，本实验只接受 0（不压缩）</td></tr>
+    <tr><td class="mono">34</td><td class="mono">biSizeImage</td><td>像素区字节数 = row_size × |height|</td></tr>
+  </table>
+</div>
+
+<div class="fig" id="bit" role="img" aria-label="fig-bit">
+  <h1>位平面示意图：改最低位对视觉的影响最小</h1>
+  <h2>一个像素通道的 8 个位（以像素值 183 = 10110111₂ 为例）</h2>
+  <div class="bits">
+    <div><div class="bit msb">1</div><div class="lbl">bit7</div></div>
+    <div><div class="bit msb">0</div><div class="lbl">bit6</div></div>
+    <div><div class="bit msb">1</div><div class="lbl">bit5</div></div>
+    <div><div class="bit msb">1</div><div class="lbl">bit4</div></div>
+    <div><div class="bit msb">0</div><div class="lbl">bit3</div></div>
+    <div><div class="bit msb">1</div><div class="lbl">bit2</div></div>
+    <div><div class="bit msb">1</div><div class="lbl">bit1</div></div>
+    <div><div class="bit lsb">1</div><div class="lbl">bit0</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:15px"><span>← 最高位 MSB，权重 128</span><span>最低位 LSB，权重 1 →</span></div>
+  <h2 style="margin-top:16px">改动不同位对像素值的影响</h2>
+  <table>
+    <tr><th>操作</th><th>像素值变化</th><th>视觉效果</th></tr>
+    <tr><td>改 bit7（±128）</td><td class="mono">183 → 55</td><td>肉眼明显变黑 / 变白</td></tr>
+    <tr><td>改 bit4（±16）</td><td class="mono">183 → 167 或 199</td><td>颜色明显变化</td></tr>
+    <tr><td>改 bit0（±1）</td><td class="mono">183 → 182 或 184</td><td>肉眼完全看不出</td></tr>
+  </table>
+  <div class="note">结论：LSB 替换把秘密 bit 写进每个像素通道的最低位，像素值最多变化 1，人眼不可见——这是 LSB 隐藏可行的根本原因。</div>
+</div>
+
+<div class="fig" id="flow" role="img" aria-label="fig-flow">
+  <h1>系统总体流程图</h1>
+  <div class="flow">
+    <div class="fbox"><b>读取 BMP</b><span class="mono">read_bmp</span></div>
+    <div class="fdown">↓</div>
+    <div class="fbox"><b>识别位深 / 尺寸 / 调色板</b><span class="mono">BMPImage</span></div>
+    <div class="fdown">↓</div>
+    <div class="fbox"><b>计算最大可嵌入字节数</b><span class="mono">max_capacity_bytes</span></div>
+    <div class="fdown">↓</div>
+    <div class="fbranch">
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="fbox"><b>输入文本并校验容量</b><span class="mono">UTF-8 字节数 ≤ 容量</span></div>
+        <div class="fdown">↓</div>
+        <div class="fbox"><b>嵌入信息</b><span class="mono">embed_text：写长度字段 + LSB</span></div>
+      </div>
+      <div class="farrow">— 超长 →</div>
+      <div class="fside">禁用嵌入按钮<br>提示“容量不足”</div>
+    </div>
+    <div class="fdown">↓</div>
+    <div class="fbox"><b>保存载密图</b><span class="mono">save_bmp</span></div>
+    <div class="fdown">↓</div>
+    <div class="fbox"><b>重新打开载密图</b><span class="mono">read_bmp</span></div>
+    <div class="fdown">↓</div>
+    <div class="fbox"><b>提取信息</b><span class="mono">extract_text</span></div>
+    <div class="fdown">↓</div>
+    <div class="fbox"><b>与原文比对 / 界面展示</b></div>
+  </div>
+</div>
+
+<script>
+  const which = new URLSearchParams(location.search).get('fig') || 'bmp';
+  document.getElementById(which)?.classList.add('show');
+</script>
+</body>
+</html>

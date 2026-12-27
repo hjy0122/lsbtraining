@@ -204,3 +204,13 @@ python experiments/keyed/e4_keyed.py
 | 256 | 128.7381 | 191 | 63 | 还原一致 | UTF-8 解码失败 | 254 | 1 |
 结果已写入：experiments/keyed/e4_results.csv
 连续对照及 E4 三组实验通过。
+
+============================================================
+最终验收核查（2026-12-28，Python 3.13.5 / tkinter 8.6）
+============================================================
+- 环境：python tools/check_env.py 通过；src/ 未引用禁用图像库
+- 自动测试：test_bmp_io 15/15、check_manifest 34/34、smoke_test、test_stego_core、test_keyed_stego、test_leader 3/3、gui_smoke、verify_save_b4 2/2、verify_t3_real_images 8/8 全部通过
+- 附加实验：run_all.py 重建 E1/E3 数据与对比图；E4 连续对照与三组通过；E2 stage1 BER=0（阶段2/3 为画图人工步骤，记录见 E2_readme.md）
+- 报告：report/leader.md 14 节齐全；21 张图片引用全部存在，图 3-1~10-3 编号连续；图 5-1 已导出 PNG
+- 合规：*.py 无 PIL/cv2/skimage/imageio/numpy 导入；make_report_figures_b.py 已删除
+- 待现场完成：演示机两轮彩排、成员姓名/学号补填、联系助教预约

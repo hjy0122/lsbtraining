@@ -1,6 +1,6 @@
 # E2 实测数据填写表（12.19 完成）
 
-> 已填入 12.19 实操的实测数据。数据已同步进 `experiments/jpeg/E2_readme.md` 记录表和 `report/partB_sections.md` 第 9 节。
+> 已填入 12.19 实操的实测数据。数据已同步进 `experiments/jpeg/E2_readme.md` 记录表和 `report/leader.md` 第 9 节。
 
 ## 一、固定参数（不用填，写报告直接用）
 

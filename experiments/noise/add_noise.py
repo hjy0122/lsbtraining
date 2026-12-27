@@ -1,9 +1,9 @@
 import os, sys, csv, random, struct
-from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.abspath("."))
 from src.bmp_io import read_bmp, save_bmp
 from src.stego import max_capacity_bytes, iter_usable_indices
+from experiments.common import rgb_rows, save_side_by_side, write_png
 
 SEED = 20241218
 RATIOS = [0.05, 0.10, 0.20, 0.30]
@@ -79,37 +79,11 @@ def flip_ratio(img, ratio, seed, n_payload_bits):
         img.pixels[pos] ^= 0x01
     return n_flip
 
-def make_compare_figure(orig_bmp, noise_bmp, extracted_text, out_png, title):
-    w, h = 220, 220
-    canvas = Image.new("RGB", (w * 3 + 40, h + 70), "white")
-    im1 = Image.open(orig_bmp).convert("RGB").resize((w, h))
-    im2 = Image.open(noise_bmp).convert("RGB").resize((w, h))
-    canvas.paste(im1, (10, 45))
-    canvas.paste(im2, (w + 20, 45))
-    d = ImageDraw.Draw(canvas)
-    try:
-        font = ImageFont.truetype("msyh.ttc", 13)
-        font_b = ImageFont.truetype("msyh.ttc", 15)
-    except Exception:
-        font = ImageFont.load_default()
-        font_b = font
-    d.text((10, 12), title, fill="black", font=font_b)
-    d.text((10, 30), "原载密图", fill="black", font=font)
-    d.text((w + 20, 30), "加噪图", fill="black", font=font)
-    d.text((w * 2 + 30, 30), "提取结果", fill="black", font=font)
-    txt = (extracted_text or "")[:240]
-    lines = [txt[i:i + 16] for i in range(0, len(txt), 16)][:10]
-    y = 50
-    for line in lines:
-        d.text((w * 2 + 30, y), line, fill="black", font=font)
-        y += 19
-    canvas.save(out_png)
-
 plain_bytes = open(PLAIN, "rb").read()
 n_payload_bits = len(plain_bytes) * 8
 
-# 保存原载密图归档
-Image.open(STEGO).convert("RGB").save(f"{FIG}/E1_original_stego.png")
+orig_rows = rgb_rows(read_bmp(STEGO))
+write_png(f"{FIG}/E1_original_stego.png", orig_rows)
 
 rows = []
 for r in RATIOS:
@@ -136,11 +110,8 @@ for r in RATIOS:
     rows.append([pct, n_flip, first, ratio, ber, read, note, preview])
     print(pct, n_flip, first, ratio, ber, read, note)
 
-    make_compare_figure(
-        STEGO, out_bmp, got_text,
-        f"{FIG}/E1_noise_{pct}pct.png",
-        f"E1 噪声 {pct}% | BER={ber} | 正确率={ratio} | {read}"
-    )
+    # 对比图：左为原载密图，右为加噪图（LSB 翻转肉眼不可见，用于对照画质）
+    save_side_by_side(f"{FIG}/E1_noise_{pct}pct.png", [orig_rows, rgb_rows(read_bmp(out_bmp))])
 
 with open(f"{OUT}/noise_results.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
